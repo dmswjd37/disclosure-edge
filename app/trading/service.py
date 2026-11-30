@@ -197,18 +197,27 @@ class TradingService:
         # 매수 신청
         submission = await self.client.buy_stock(stock_code, quantity, price)
 
-        if submission.return_code != 0:
+        if submission.return_code != 0 or not submission.order_no:
             logger.warning(
-                "Auto buy rejected | stock_code=%s | return_code=%s | message=%s",
+                "Auto buy not confirmed | stock_code=%s | "
+                "return_code=%s | order_no=%s | message=%s",
                 stock_code,
                 submission.return_code,
+                submission.order_no,
                 submission.return_message,
             )
+
             return TradingResult(
                 attempted=True,
                 ordered=False,
-                status="rejected",
-                reason=f"namu return_code={submission.return_code}",
+                status="rejected" if submission.return_code != 0
+                and submission.order_no == ""
+                else "unknown",
+                reason=(
+                    f"Order not confirmed: "
+                    f"{submission.return_message}, "
+                    f"order_no={submission.order_no or 'missing'}"
+                ),
                 stock_code=stock_code,
                 stock_name=stock_name,
                 rcp_no=rcp_no,
@@ -251,12 +260,25 @@ class TradingService:
         )
 
     async def handle_fill_event(self, event: FillEvent) -> None:
+
+        # 자동매수 주문 여부 확인
+        is_auto_order = any(
+            record.order_no
+            and record.order_no == event.order_no
+            and record.stock_code == event.stock_code
+            for record in self.repository.list_records()
+        )
+
+        if not is_auto_order:
+            return
+    
         self.repository.mark_filled(
             order_no=event.order_no,
             filled_quantity=event.filled_quantity,
             filled_price=event.filled_price,
             filled_amount=event.filled_amount,
         )
+
         logger.info(
             "Auto buy filled | stock_code=%s | order_no=%s | filled_quantity=%s | filled_price=%s",
             event.stock_code,

@@ -435,6 +435,20 @@ def extract_fill_events(response: dict) -> list[FillEvent]:
     events = []
 
     for row in _iter_payload_rows(response):
+
+        logger.debug(
+            "Namu WebSocket fill received | "
+            "orderno=%s | issuecd=%s | "
+            "concgty=%s | concprc=%s | "
+            "slbygb=%s | fields=%s",
+            row.get("orderno"),
+            row.get("issuecd"),
+            row.get("concgty"),
+            row.get("concprc"),
+            row.get("slbygb"),
+            list(row.keys()),
+        )
+        
         side = _first_text(row, "slbygb", "907", "매도매수구분")
 
         if side and side != "2":

@@ -149,7 +149,7 @@ def get_trading_settings() -> TradingSettings:
             auth_url=os.getenv("NHPLUG_AUTH_URL"),
             quote_base_url=os.getenv("NHPLUG_QUOTE_BASE_URL"),
             account_no=os.getenv("NHPLUG_DEFAULT_ACCOUNT"),
-            market_cd=os.getenv("NHPLUG_MARKET_CD", "UNT"),
+            market_cd=os.getenv("NHPLUG_MARKET_CD", "KRX"),
             ws_url=os.getenv("NHPLUG_WS_URL"),
         ),
         risk=TradingRiskSettings(

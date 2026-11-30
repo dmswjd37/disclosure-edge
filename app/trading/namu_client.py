@@ -180,6 +180,7 @@ class NamuClient:
         return ask_price
         # return _first_int(quote, "askp1", "askp", "stck_prpr", "bidp1", "bidp")
 
+    # 국내_주식_주문_현금매수
     def _buy_stock_sync(
         self,
         stock_code: str,
@@ -200,23 +201,47 @@ class NamuClient:
                 "orr_pr": price,
             },
         )
+
+        logger.info(
+            "Namu cashBuy response | stock_code=%s | "
+            "market_cd=%s | quantity=%s | price=%s | "
+            "rsp_cd=%s | rsp_msg=%s | response_keys=%s",
+            stock_code,
+            self._market_cd,
+            quantity,
+            price,
+            data.get("rsp_cd"),
+            data.get("rsp_msg"),
+            list(data.keys()),
+        )
+
         output = data.get("Output_0") or {}
         message = data.get("message") or {}
 
+        rsp_cd = str(
+            data.get("rsp_cd")
+            or message.get("rsp_cd")
+            or ""
+        ).strip()
+
+        rsp_msg = str(
+            data.get("rsp_msg")
+            or message.get("rsp_msg")
+            or message.get("message")
+            or ""
+        )
+
+        order_no = str(
+            output.get("mkt_orr_no")
+            or output.get("anw_cld_mkt_orr_no1")
+            or output.get("anw_cld_mkt_orr_no2")
+            or ""
+        ).strip()
+
         return OrderSubmission(
-            return_code=0,
-            return_message=str(
-                data.get("rsp_msg")
-                or message.get("rsp_msg")
-                or message.get("message")
-                or ""
-            ),
-            order_no=str(
-                output.get("mkt_orr_no")
-                or output.get("anw_cld_mkt_orr_no1")
-                or output.get("anw_cld_mkt_orr_no2")
-                or ""
-            ),
+            return_code=0 if rsp_cd == "00000" else -1,
+            return_message=f"[{rsp_cd}] {rsp_msg}",
+            order_no=order_no,
         )
 
     # 잔고 조회
@@ -273,7 +298,7 @@ class NamuClient:
         return str(
             _setting_value(self.settings, "market_cd")
             or os.getenv("NHPLUG_MARKET_CD")
-            or "UNT"
+            or "KRX"
         ).strip()
 
     @property

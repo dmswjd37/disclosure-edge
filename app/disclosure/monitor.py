@@ -15,7 +15,7 @@ from app.trading.service import TradingResult
 
 logger = logging.getLogger(__name__)
 
-POLL_INTERVAL_SECONDS = 3
+POLL_INTERVAL_SECONDS = 1
 OUT_OF_HOURS_MAX_SLEEP_SECONDS = 60
 
 
