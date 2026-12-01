@@ -239,7 +239,7 @@ class NamuClient:
         ).strip()
 
         return OrderSubmission(
-            return_code=0 if rsp_cd == "00000" else -1,
+            return_code=0 if rsp_cd in {"00000", "00048"} else -1,
             return_message=f"[{rsp_cd}] {rsp_msg}",
             order_no=order_no,
         )
